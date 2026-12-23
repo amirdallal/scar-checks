@@ -224,6 +224,7 @@ How it is tested:
 
 Part of [Amir Dallal's open-source work](https://github.com/amirdallal) ·
 [checked-skills](https://github.com/amirdallal/checked-skills) ·
+[chipcall](https://github.com/amirdallal/chipcall) ·
 [takeout-receipt](https://github.com/amirdallal/takeout-receipt) ·
 [webmcp-parity](https://github.com/amirdallal/webmcp-parity) ·
 [xgon-skills](https://github.com/amirdallal/xgon-skills)
