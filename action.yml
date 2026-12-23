@@ -1,0 +1,128 @@
+name: scar-checks
+description: Small CI checks for Postgres migrations, Vitest tests and git history. Needs Node 20 or later on the runner.
+
+inputs:
+  checks:
+    description: >-
+      Which checks to run, separated by spaces. loaded-revert is not in the default: it judges what is staged, and
+      nothing is staged in a fresh checkout. Name it only in a job that stages files before it commits.
+    default: tenant-pk jsonb-stringify mock-drift stale-merge
+  migrations:
+    description: Folder of .sql migration files (tenant-pk).
+    default: "."
+  source:
+    description: Folder of source and test files (jsonb-stringify, mock-drift).
+    default: "."
+  driver:
+    description: "jsonb-stringify driver mode: auto or postgres."
+    default: auto
+  repository:
+    description: Git repository (loaded-revert, stale-merge). Check it out with full history.
+    default: "."
+  base:
+    description: >-
+      Base ref for stale-merge. Empty means origin/<pull request base branch> on a pull request, else origin/main or
+      main. Fetch it before this step.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Choose checks
+      id: choose
+      shell: bash
+      env:
+        CHECKS: ${{ inputs.checks }}
+      run: |
+        set -f
+        count=0
+        for check in $CHECKS; do
+          case "$check" in
+            tenant-pk|jsonb-stringify|mock-drift|loaded-revert|stale-merge)
+              echo "$check=true" >> "$GITHUB_OUTPUT"
+              count=$((count + 1)) ;;
+            *)
+              echo "::error::scar-checks could not run: unknown check '$check'"
+              exit 2 ;;
+          esac
+        done
+        if [ "$count" -eq 0 ]; then
+          echo "::error::scar-checks could not run: no checks chosen"
+          exit 2
+        fi
+
+    # Each step leaves its exit code in SCAR_<CHECK> so a later step can tell "found" (1) from "could not run" (2).
+    - name: tenant-pk
+      if: ${{ !cancelled() && steps.choose.outputs.tenant-pk == 'true' }}
+      shell: bash
+      env:
+        MIGRATIONS: ${{ inputs.migrations }}
+      run: |
+        code=0
+        node "$GITHUB_ACTION_PATH/checks/tenant-pk.mjs" "$MIGRATIONS" || code=$?
+        echo "SCAR_TENANT_PK=$code" >> "$GITHUB_ENV"
+        if [ "$code" -eq 1 ]; then echo "::error::tenant-pk found a problem (see the lines above)"; fi
+        if [ "$code" -gt 1 ]; then echo "::error::tenant-pk could not run (exit $code)"; fi
+        exit "$code"
+
+    - name: jsonb-stringify
+      if: ${{ !cancelled() && steps.choose.outputs.jsonb-stringify == 'true' }}
+      shell: bash
+      env:
+        SOURCE: ${{ inputs.source }}
+        DRIVER: ${{ inputs.driver }}
+      run: |
+        code=0
+        node "$GITHUB_ACTION_PATH/checks/jsonb-stringify.mjs" "$SOURCE" --driver "$DRIVER" || code=$?
+        echo "SCAR_JSONB_STRINGIFY=$code" >> "$GITHUB_ENV"
+        if [ "$code" -eq 1 ]; then echo "::error::jsonb-stringify found a problem (see the lines above)"; fi
+        if [ "$code" -gt 1 ]; then echo "::error::jsonb-stringify could not run (exit $code)"; fi
+        exit "$code"
+
+    - name: mock-drift
+      if: ${{ !cancelled() && steps.choose.outputs.mock-drift == 'true' }}
+      shell: bash
+      env:
+        SOURCE: ${{ inputs.source }}
+      run: |
+        code=0
+        node "$GITHUB_ACTION_PATH/checks/mock-drift.mjs" "$SOURCE" || code=$?
+        echo "SCAR_MOCK_DRIFT=$code" >> "$GITHUB_ENV"
+        if [ "$code" -eq 1 ]; then echo "::error::mock-drift found a problem (see the lines above)"; fi
+        if [ "$code" -gt 1 ]; then echo "::error::mock-drift could not run (exit $code)"; fi
+        exit "$code"
+
+    - name: loaded-revert
+      if: ${{ !cancelled() && steps.choose.outputs.loaded-revert == 'true' }}
+      shell: bash
+      env:
+        REPOSITORY: ${{ inputs.repository }}
+      run: |
+        # This check judges the index. Say so when there is nothing in it, so a green step is not read as more.
+        if git -C "$REPOSITORY" diff --cached --quiet 2>/dev/null; then
+          echo "::notice::loaded-revert: nothing is staged, so there is nothing to judge. Run it after git add."
+        fi
+        code=0
+        node "$GITHUB_ACTION_PATH/checks/loaded-revert.mjs" "$REPOSITORY" || code=$?
+        echo "SCAR_LOADED_REVERT=$code" >> "$GITHUB_ENV"
+        if [ "$code" -eq 1 ]; then echo "::error::loaded-revert found a problem (see the lines above)"; fi
+        if [ "$code" -gt 1 ]; then echo "::error::loaded-revert could not run (exit $code)"; fi
+        exit "$code"
+
+    - name: stale-merge
+      if: ${{ !cancelled() && steps.choose.outputs.stale-merge == 'true' }}
+      shell: bash
+      env:
+        REPOSITORY: ${{ inputs.repository }}
+        BASE: ${{ inputs.base }}
+      run: |
+        base="$BASE"
+        if [ -z "$base" ] && [ -n "${GITHUB_BASE_REF:-}" ]; then base="origin/$GITHUB_BASE_REF"; fi
+        args=("$REPOSITORY")
+        if [ -n "$base" ]; then args+=(--base "$base"); fi
+        code=0
+        node "$GITHUB_ACTION_PATH/checks/stale-merge.mjs" "${args[@]}" || code=$?
+        echo "SCAR_STALE_MERGE=$code" >> "$GITHUB_ENV"
+        if [ "$code" -eq 1 ]; then echo "::error::stale-merge found a problem (see the lines above)"; fi
+        if [ "$code" -gt 1 ]; then echo "::error::stale-merge could not run (exit $code)"; fi
+        exit "$code"

@@ -1,0 +1,5 @@
+# Generated signature files are compared byte for byte by readme-check: keep LF everywhere.
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.mp4 binary

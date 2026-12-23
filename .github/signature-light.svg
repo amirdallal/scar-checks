@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="424" viewBox="0 0 1200 424" role="img" aria-labelledby="sig-scarchecks-lw-t sig-scarchecks-lw-d">
+<title id="sig-scarchecks-lw-t">scar-checks: CI was green. Something was still wrong.</title>
+<desc id="sig-scarchecks-lw-d">scar-checks: CI was green. Something was still wrong. Without it: A key that ignores the tenant; A mock that lost an export; Main lost a change, quietly. What it does: SQL migrations and TS queries; Your Vitest mock factories; Your git merges and index. With it: A finding exits with code 1; The message names the file; Fix it before it lands.</desc>
+<defs><pattern id="sig-scarchecks-lw-g" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#e7ecea"/></pattern></defs>
+<rect x="1" y="1" width="1198" height="422" rx="22" fill="#ffffff" stroke="#d5ddd9" stroke-width="1.5"/>
+<rect x="1" y="1" width="1198" height="422" rx="22" fill="url(#sig-scarchecks-lw-g)"/>
+<rect x="36" y="28" width="34" height="34" rx="9" fill="#0f6e5c"/>
+<text x="53" y="51" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle">ad</text>
+<text x="84" y="50" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#55655f" text-anchor="start" letter-spacing="1.8">AMIR DALLAL · OPEN SOURCE</text>
+<text x="1164" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="800" fill="#14211d" text-anchor="end">scar-checks</text>
+<line x1="36" y1="80" x2="1164" y2="80" stroke="#d5ddd9" stroke-width="1"/>
+<rect x="36" y="102" width="336" height="206" rx="18" fill="#fdf3e6" stroke="#a85d00" stroke-opacity="0.45" stroke-width="1.5"/>
+<rect x="60" y="102" width="56" height="5" rx="2.5" fill="#a85d00"/>
+<text x="60" y="140" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#a85d00" text-anchor="start" letter-spacing="1.6">WITHOUT IT</text>
+<text x="60" y="174" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#14211d" text-anchor="start">Green, but wrong</text>
+<g transform="translate(70.0 210.05) scale(1.0)"><circle cx="0" cy="0" r="10" fill="#fdf3e6" stroke="#a85d00" stroke-width="2"/><path d="M-4 -4 L4 4 M4 -4 L-4 4" stroke="#a85d00" stroke-width="2.2" stroke-linecap="round"/></g>
+<text x="92.0" y="216" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#14211d" text-anchor="start">A key that ignores the tenant</text>
+<g transform="translate(70.0 246.05) scale(1.0)"><circle cx="0" cy="0" r="10" fill="#fdf3e6" stroke="#a85d00" stroke-width="2"/><path d="M-4 -4 L4 4 M4 -4 L-4 4" stroke="#a85d00" stroke-width="2.2" stroke-linecap="round"/></g>
+<text x="92.0" y="252" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#14211d" text-anchor="start">A mock that lost an export</text>
+<g transform="translate(70.0 282.05) scale(1.0)"><circle cx="0" cy="0" r="10" fill="#fdf3e6" stroke="#a85d00" stroke-width="2"/><path d="M-4 -4 L4 4 M4 -4 L-4 4" stroke="#a85d00" stroke-width="2.2" stroke-linecap="round"/></g>
+<text x="92.0" y="288" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#14211d" text-anchor="start">Main lost a change, quietly</text>
+<line x1="378" y1="205.0" x2="404" y2="205.0" stroke="#0f6e5c" stroke-width="3" stroke-linecap="round"/><path d="M400 197.0 L412 205.0 L400 213.0" fill="none" stroke="#0f6e5c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="391.0" cy="205.0" r="0"/>
+<rect x="418" y="100" width="364" height="222" rx="18" fill="#cfe6df" opacity="0.55"/>
+<rect x="418" y="94" width="364" height="222" rx="18" fill="#0f6e5c"/>
+<text x="442" y="132" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#ffffff" text-anchor="start" letter-spacing="1.6">WHAT IT DOES</text>
+<text x="442" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#ffffff" text-anchor="start">What it reads</text>
+<g transform="translate(452.0 202.05) scale(1.0)"><circle cx="0" cy="0" r="4.5" fill="#ffffff"/></g>
+<text x="474.0" y="208" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="500" fill="#ffffff" text-anchor="start">SQL migrations and TS queries</text>
+<g transform="translate(452.0 238.05) scale(1.0)"><circle cx="0" cy="0" r="4.5" fill="#ffffff"/></g>
+<text x="474.0" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="500" fill="#ffffff" text-anchor="start">Your Vitest mock factories</text>
+<g transform="translate(452.0 274.05) scale(1.0)"><circle cx="0" cy="0" r="4.5" fill="#ffffff"/></g>
+<text x="474.0" y="280" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="500" fill="#ffffff" text-anchor="start">Your git merges and index</text>
+<line x1="788" y1="205.0" x2="814" y2="205.0" stroke="#0f6e5c" stroke-width="3" stroke-linecap="round"/><path d="M810 197.0 L822 205.0 L810 213.0" fill="none" stroke="#0f6e5c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="801.0" cy="205.0" r="0"/>
+<rect x="828" y="102" width="336" height="206" rx="18" fill="#e7f4eb" stroke="#1d7a3e" stroke-opacity="0.45" stroke-width="1.5"/>
+<rect x="852" y="102" width="56" height="5" rx="2.5" fill="#1d7a3e"/>
+<text x="852" y="140" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#1d7a3e" text-anchor="start" letter-spacing="1.6">WITH IT</text>
+<text x="852" y="174" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#14211d" text-anchor="start">You see it in time</text>
+<g transform="translate(862.0 210.05) scale(1.0)"><circle cx="0" cy="0" r="10" fill="#1d7a3e"/><path d="M-4.5 0.5 L-1.2 3.8 L4.8 -3.6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="884.0" y="216" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#14211d" text-anchor="start">A finding exits with code 1</text>
+<g transform="translate(862.0 246.05) scale(1.0)"><circle cx="0" cy="0" r="10" fill="#1d7a3e"/><path d="M-4.5 0.5 L-1.2 3.8 L4.8 -3.6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="884.0" y="252" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#14211d" text-anchor="start">The message names the file</text>
+<g transform="translate(862.0 282.05) scale(1.0)"><circle cx="0" cy="0" r="10" fill="#1d7a3e"/><path d="M-4.5 0.5 L-1.2 3.8 L4.8 -3.6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="884.0" y="288" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#14211d" text-anchor="start">Fix it before it lands</text>
+<text x="36" y="366" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="800" fill="#14211d" text-anchor="start">CI was green. Something was still wrong.</text>
+<text x="36" y="398" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#55655f" text-anchor="start">Five small checks for Postgres, Vitest and git.</text>
+</svg>

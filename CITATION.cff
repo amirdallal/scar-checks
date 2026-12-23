@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: scar-checks
+abstract: "Five standalone checks for teams using Postgres, TypeScript, Vitest and git, for mistakes that a green build can let through."
+authors:
+  - given-names: Amir
+    family-names: Dallal
+repository-code: "https://github.com/amirdallal/scar-checks"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-23"

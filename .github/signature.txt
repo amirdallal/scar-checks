@@ -1,0 +1,21 @@
+scar-checks  ·  CI was green. Something was still wrong.
+
+╭─ WITHOUT IT ──────────────────────╮
+│ ✗ A key that ignores the tenant   │
+│ ✗ A mock that lost an export      │
+│ ✗ Main lost a change, quietly     │
+╰───────────────────────────────────╯
+                  │
+                  ▼
+╭─ WHAT IT READS ───────────────────╮
+│ • SQL migrations and TS queries   │
+│ • Your Vitest mock factories      │
+│ • Your git merges and index       │
+╰───────────────────────────────────╯
+                  │
+                  ▼
+╭─ WITH IT ─────────────────────────╮
+│ ✓ A finding exits with code 1     │
+│ ✓ The message names the file      │
+│ ✓ Fix it before it lands          │
+╰───────────────────────────────────╯

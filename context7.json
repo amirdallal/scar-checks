@@ -1,0 +1,8 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "scar-checks",
+  "description": "Five standalone checks for teams using Postgres, TypeScript, Vitest and git, for mistakes that a green build can let through.",
+  "folders": [],
+  "excludeFolders": ["fixtures", "scripts"],
+  "excludeFiles": ["CHANGELOG.md", "NEWS.md"]
+}

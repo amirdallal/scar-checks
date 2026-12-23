@@ -1,0 +1,190 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Public repos never use self-hosted runners.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # PNGs are rendered and committed at the publish gate, which runs readme_check.py --publish. Everyday CI
+      # never renders or compares them.
+      - name: README follows the standard
+        run: python scripts/readme_check.py
+
+      # The private blocklist never lives in a public repo: names and hosts are scanned by scrub export before
+      # every publish. In public CI, scrub checks for secrets only. `.scrub-allow` (optional, public) holds
+      # `allow:TEXT` lines for text the repo publishes on purpose, such as the address in LICENSE.
+      # scrub is four modules; the loop names each one so a repo that copied only scrub.py fails here, plainly.
+      # PYTHONDONTWRITEBYTECODE: scrub imports its own modules from scripts/; without it Python writes
+      # scripts/__pycache__/*.pyc into the tree being scanned, and scrub refuses them as unreadable binaries.
+      - name: No secrets in the tree
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          for m in scrub scrub_scan scrub_read scrub_rules scrub_images; do
+            test -f "scripts/$m.py" || { echo "scripts/$m.py is missing: copy every scrub module from the kit"; exit 1; }
+          done
+          allow=()
+          if [ -f .scrub-allow ]; then allow=(--allow .scrub-allow); fi
+          python scripts/scrub.py check . --secrets-only "${allow[@]}"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Project tests
+        run: |
+          npm ci
+          npm test
+
+  # The composite action, used as a stranger would: red on the planted mistake, green on the fixed twin, and
+  # "could not run" told apart from "found".
+  action:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [tenant-pk, jsonb-stringify, mock-drift, loaded-revert, stale-merge]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Prepare the targets
+        env:
+          CHECK: ${{ matrix.check }}
+        run: |
+          case "$CHECK" in
+            loaded-revert)
+              bad="$(node fixtures/loaded-revert/make.mjs bad)"
+              good="$(node fixtures/loaded-revert/make.mjs good)" ;;
+            stale-merge)
+              # Fetch every branch with full history, then check out the branch head: what the README asks for.
+              consumer() {
+                local made copy
+                made="$(node fixtures/stale-merge/make.mjs "$1")"
+                copy="$(mktemp -d)"
+                git init --quiet "$copy"
+                git -C "$copy" fetch --quiet "$made" '+refs/heads/*:refs/remotes/origin/*'
+                git -C "$copy" checkout --quiet --detach refs/remotes/origin/feature
+                echo "$copy"
+              }
+              bad="$(consumer bad-ours)"
+              good="$(consumer good)" ;;
+            *)
+              bad="fixtures/$CHECK/bad"
+              good="fixtures/$CHECK/good" ;;
+          esac
+          empty="$(mktemp -d)"
+          {
+            echo "BAD=$bad"
+            echo "GOOD=$good"
+            echo "EMPTY=$empty"
+            echo "CODE_NAME=SCAR_$(echo "$CHECK" | tr 'a-z-' 'A-Z_')"
+          } >> "$GITHUB_ENV"
+
+      - name: Planted mistake (expected to fail)
+        id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          checks: ${{ matrix.check }}
+          migrations: ${{ env.BAD }}
+          source: ${{ env.BAD }}
+          repository: ${{ env.BAD }}
+          base: origin/main
+
+      - name: The mistake was found
+        env:
+          OUTCOME: ${{ steps.bad.outcome }}
+        run: |
+          echo "outcome=$OUTCOME exit=${!CODE_NAME}"
+          test "$OUTCOME" = failure
+          test "${!CODE_NAME}" = 1
+
+      - name: Fixed twin (must pass)
+        uses: ./
+        with:
+          checks: ${{ matrix.check }}
+          migrations: ${{ env.GOOD }}
+          source: ${{ env.GOOD }}
+          repository: ${{ env.GOOD }}
+          base: origin/main
+
+      - name: Nothing to read (expected to fail)
+        id: empty
+        continue-on-error: true
+        uses: ./
+        with:
+          checks: ${{ matrix.check }}
+          migrations: ${{ env.EMPTY }}
+          source: ${{ env.EMPTY }}
+          repository: ${{ env.EMPTY }}
+          base: origin/main
+
+      - name: It said it could not run
+        env:
+          OUTCOME: ${{ steps.empty.outcome }}
+        run: |
+          echo "outcome=$OUTCOME exit=${!CODE_NAME}"
+          test "$OUTCOME" = failure
+          test "${!CODE_NAME}" = 2
+
+  # loaded-revert as the README shows it: a pre-commit hook that runs a copy of the one script.
+  pre-commit-hook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The hook refuses a loaded revert and lets a normal commit through
+        shell: bash
+        run: |
+          try_commit() {
+            local repo
+            repo="$(node fixtures/loaded-revert/make.mjs "$1")"
+            mkdir -p "$repo/tools"
+            cp checks/loaded-revert.mjs "$repo/tools/"
+            printf '#!/bin/sh\nexec node tools/loaded-revert.mjs .\n' > "$repo/.git/hooks/pre-commit"
+            chmod +x "$repo/.git/hooks/pre-commit"
+            git -C "$repo" -c user.name=Sample -c user.email=sample@example.invalid commit --quiet -m change
+          }
+          if out="$(try_commit bad 2>&1)"; then echo "the hook let the revert through"; exit 1; fi
+          echo "$out"
+          grep -q "staged tree is identical" <<< "$out"
+          try_commit good
+
+  # The default checks' git check on a real checkout of this repository.
+  action-on-this-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: ./
+        with:
+          checks: stale-merge
