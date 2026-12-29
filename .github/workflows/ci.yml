@@ -150,7 +150,7 @@ jobs:
           test "$OUTCOME" = failure
           test "${!CODE_NAME}" = 2
 
-  # loaded-revert as the README shows it: a pre-commit hook that runs a copy of the one script.
+  # loaded-revert as a pre-commit hook that runs a copy of the one script, kept beside the hook.
   pre-commit-hook:
     runs-on: ubuntu-latest
     steps:
@@ -164,9 +164,9 @@ jobs:
           try_commit() {
             local repo
             repo="$(node fixtures/loaded-revert/make.mjs "$1")"
-            mkdir -p "$repo/tools"
-            cp checks/loaded-revert.mjs "$repo/tools/"
-            printf '#!/bin/sh\nexec node tools/loaded-revert.mjs .\n' > "$repo/.git/hooks/pre-commit"
+            mkdir -p "$repo/.git/hooks"
+            cp checks/loaded-revert.mjs "$repo/.git/hooks/"
+            printf '#!/bin/sh\nexec node "$(dirname "$0")/loaded-revert.mjs" .\n' > "$repo/.git/hooks/pre-commit"
             chmod +x "$repo/.git/hooks/pre-commit"
             git -C "$repo" -c user.name=Sample -c user.email=sample@example.invalid commit --quiet -m change
           }

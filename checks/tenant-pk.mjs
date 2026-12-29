@@ -43,6 +43,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ID = 'tenant-pk';
+const USAGE = 'usage: node checks/tenant-pk.mjs <folder>';
 const TENANT = 'tenant_id';
 const SKIP_DIRS = new Set(['node_modules', '.git', 'revert']);
 const ALLOW = /scar-checks:\s*allow\s+tenant-pk\b[ \t]*(.*)/i;
@@ -211,7 +212,13 @@ const ACTIONS = [
 
 function main() {
   const args = process.argv.slice(2);
-  if (args.length !== 1) fail('usage: node checks/tenant-pk.mjs <folder>');
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+  const unknown = args.find((arg) => arg.startsWith('-'));
+  if (unknown) fail(`unknown option ${unknown}; ${USAGE}`);
+  if (args.length !== 1) fail(USAGE);
   const target = args[0];
   let isDir = false;
   try {

@@ -348,20 +348,20 @@ function needed(test, module, mocked, onWhole) {
   return names;
 }
 
-const target = process.argv[2] ?? '';
-if (!statSync(target, { throwIfNoEntry: false })?.isDirectory()) throw new Error(target ? `${target} is not a folder` : 'usage: node checks/mock-drift.mjs <folder>');
+const USAGE = 'usage: node checks/mock-drift.mjs <folder>';
+const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) (console.log(USAGE), process.exit(0));
+const unknown = args.find((arg) => arg.startsWith('-'));
+if (unknown) throw new Error(`unknown option ${unknown}; ${USAGE}`);
+const target = args[0] ?? '';
+if (!statSync(target, { throwIfNoEntry: false })?.isDirectory()) throw new Error(target ? `${target} is not a folder` : USAGE);
 const root = resolve(target);
 const rel = (path) => relative(root, path).replaceAll('\\', '/');
 const tests = walk(root).sort();
-if (tests.length === 0) {
-  console.error(`mock-drift: no *.test.ts or *.spec.ts files under ${target}; refusing to report clean`);
-  process.exit(2);
-}
-
-const notes = [];
-const unreadable = [];
-let checked = 0;
-let found = 0;
+const none = `mock-drift: no *.test.ts or *.spec.ts files under ${target}; refusing to report clean`;
+if (tests.length === 0) (console.error(none), process.exit(2));
+const [notes, unreadable] = [[], []];
+let [checked, found] = [0, 0];
 
 for (const test of tests) {
   try {

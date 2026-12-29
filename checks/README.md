@@ -4,7 +4,7 @@ Each check is one file, `checks/<id>.mjs`, run with plain Node. No build step, n
 or later. The project's own tests need Node 22.12 or later, because of Vitest.
 
 `node checks/<id>.mjs <target>`, where `<target>` is a folder of files, or a git repository for `loaded-revert` and
-`stale-merge`.
+`stale-merge`. `--help` or `-h` prints the usage line and exits 0; an option the check does not know exits 2.
 
 | Exit | Meaning |
 |---|---|
@@ -112,6 +112,10 @@ branch back. It judges what is **staged**: run it as a pre-commit hook, or in a 
 `ALLOW_LOADED_REVERT=1 git commit` sets it for one commit in a POSIX shell, Git Bash included. In PowerShell, run
 `$env:ALLOW_LOADED_REVERT = '1'`, commit, then `Remove-Item Env:ALLOW_LOADED_REVERT`.
 
+For a hook, keep the copy of the script beside it in `.git/hooks`, where a checkout cannot remove it, and call it with
+`exec node "$(dirname "$0")/loaded-revert.mjs" .`. A tracked copy is missing from any tree older than itself: git still
+refuses the commit, but with a Node error in place of the check's message.
+
 It skips itself while a merge, revert, cherry-pick, bisect or rebase is in progress. A renamed file is listed under
 both its old and its new name.
 
@@ -121,7 +125,8 @@ It cannot see:
   when a file was added after that commit, because the file stays;
 - a state older than the window, or cut off by a shallow clone;
 - an old state that is not in the history of `HEAD`;
-- anything not staged yet, or a clone where the hook was never installed.
+- anything not staged yet, or a clone where the hook was never installed;
+- anything, when the hook itself is tracked (`core.hooksPath`) and the older tree does not have it: git runs no hook.
 
 ## stale-merge
 

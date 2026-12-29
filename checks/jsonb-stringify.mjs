@@ -45,6 +45,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
 const ID = 'jsonb-stringify';
+const USAGE = 'usage: node checks/jsonb-stringify.mjs <folder> [--driver auto|postgres]';
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'out', '.next', 'coverage']);
 const SOURCE = /\.(?:[cm]?[jt]s|tsx)$/i;
 const RESOLVE = ['.ts', '.tsx', '.mts', '.cts', '.js', '.mjs', '.cjs'];
@@ -221,6 +222,10 @@ function relativeIsPostgres(fromFile, spec) {
 
 function main() {
   const args = process.argv.slice(2);
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(USAGE);
+    process.exit(0);
+  }
   let mode = 'auto';
   const rest = [];
   for (let k = 0; k < args.length; k += 1) {
@@ -228,8 +233,10 @@ function main() {
     else if (args[k].startsWith('--driver=')) mode = args[k].slice('--driver='.length);
     else rest.push(args[k]);
   }
+  const unknown = rest.find((arg) => arg.startsWith('-'));
+  if (unknown) fail(`unknown option ${unknown}; ${USAGE}`);
   if (mode !== 'auto' && mode !== 'postgres') fail(`--driver must be auto or postgres, not ${mode}`);
-  if (rest.length !== 1) fail('usage: node checks/jsonb-stringify.mjs <folder> [--driver auto|postgres]');
+  if (rest.length !== 1) fail(USAGE);
   const target = rest[0];
   let isDir = false;
   try {

@@ -62,13 +62,18 @@ const MIN_LINE = 8;
 
 process.on('uncaughtException', (e) => (console.error(`stale-merge: could not run: ${e.message}`), process.exit(2)));
 
+const USAGE = 'usage: node checks/stale-merge.mjs <repo> [--base <ref>]';
 const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) {
+  console.log(USAGE);
+  process.exit(0);
+}
 const flag = args.indexOf('--base');
 const wantedBase = flag === -1 ? undefined : args.splice(flag, 2)[1];
+const unknown = args.find((arg) => arg.startsWith('-'));
+if (unknown) throw new Error(`unknown option ${unknown}; ${USAGE}`);
 const target = args[0];
-if (!target || args.length > 1 || (flag !== -1 && !wantedBase)) {
-  throw new Error('usage: node checks/stale-merge.mjs <repo> [--base <ref>]');
-}
+if (!target || args.length > 1 || (flag !== -1 && !wantedBase)) throw new Error(USAGE);
 if (!existsSync(target) || !statSync(target).isDirectory()) throw new Error(`${target} is not a folder`);
 
 // Inherited from a hook, these would point git at another repository than <repo>.
