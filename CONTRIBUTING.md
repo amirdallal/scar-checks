@@ -8,6 +8,15 @@ Thank you for wanting to help. Issues and pull requests are welcome.
 - Keep a pull request to one change. Small pull requests are reviewed faster.
 - Run the checks in the README's Quick start, and the project tests, before you open the pull request.
 
+The checks need Node 20 or later and no install. The tests need Node 22.12 or later:
+
+```bash
+npm ci
+npm test
+```
+
+If you changed `README.md`, also run `python3 scripts/readme_check.py` (on Windows, `python`). CI runs it too.
+
 ## AI-assisted contributions
 
 AI tools are welcome here. This project was built with them too, and its README says how. The rules are the same
