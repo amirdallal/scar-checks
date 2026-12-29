@@ -148,6 +148,14 @@ exec node "$(dirname "$0")/loaded-revert.mjs" .
 Do not run it from a folder you commit, such as `tools`. Going back to an older commit can remove that copy, and the hook
 then stops with a Node error instead of the message below.
 
+If you use husky or another hook manager, `git config core.hooksPath` prints a folder. Git then reads hooks from that
+folder and ignores `.git/hooks`, so the hook above never runs. Keep the script in `.git/hooks` and add this line to the
+`pre-commit` file in that folder instead:
+
+```sh
+node "$(git rev-parse --git-common-dir)/hooks/loaded-revert.mjs" . || exit 1
+```
+
 A commit that would put the branch back is refused:
 
 ```text
