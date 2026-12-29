@@ -67,7 +67,13 @@ migrations/001_shop.sql:10 tenant-pk: table orders has a tenant_id column, but i
 tenant-pk: 1 SQL file(s), 2 table(s), 1 finding(s)
 ```
 
-Then point it at your own migrations folder.
+Then run it on your own migrations, and the two checks that read TypeScript on your source folder:
+
+```bash
+node checks/tenant-pk.mjs ../your-repo/db/migrations
+node checks/jsonb-stringify.mjs ../your-repo/src
+node checks/mock-drift.mjs ../your-repo/src
+```
 
 ## Who it is for, and who it is not for
 
@@ -101,7 +107,9 @@ never reported as a pass. None of them connects to a database or sends anything 
 
 ### In GitHub Actions
 
-`stale-merge` needs full history and the branch head, so check out like this:
+Save this as `.github/workflows/scar-checks.yml` in your repository, and replace `<commit sha you reviewed>` with the
+full 40-character sha of a commit from the [commit list](https://github.com/amirdallal/scar-checks/commits/main);
+there are no releases yet. The checkout options give `stale-merge` the full history and the branch head it needs.
 
 ```yaml
 on: pull_request
@@ -150,7 +158,7 @@ If you did, run the commit again with ALLOW_LOADED_REVERT=1.
 ### Before you merge a branch
 
 ```text
-$ git fetch origin
+$ git -C ../your-repo fetch origin
 $ node checks/stale-merge.mjs ../your-repo --base origin/main
 Merging this branch into origin/main would give up work that origin/main has:
 src/prices.ts: DROPS a line the base added: "export const giftWrap = 300;"
