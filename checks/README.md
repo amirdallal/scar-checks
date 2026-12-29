@@ -5,6 +5,7 @@ or later. The project's own tests need Node 22.12 or later, because of Vitest.
 
 `node checks/<id>.mjs <target>`, where `<target>` is a folder of files, or a git repository for `loaded-revert` and
 `stale-merge`. `--help` or `-h` prints the usage line and exits 0; an option the check does not know exits 2.
+Write a target that starts with a dash as `./-name`.
 
 | Exit | Meaning |
 |---|---|
@@ -114,7 +115,8 @@ branch back. It judges what is **staged**: run it as a pre-commit hook, or in a 
 
 For a hook, keep the copy of the script beside it in `.git/hooks`, where a checkout cannot remove it, and call it with
 `exec node "$(dirname "$0")/loaded-revert.mjs" .`. A tracked copy is missing from any tree older than itself: git still
-refuses the commit, but with a Node error in place of the check's message.
+refuses the commit, but with a Node error in place of the check's message. If `git config core.hooksPath` prints a
+folder, git reads hooks from there and ignores `.git/hooks`.
 
 It skips itself while a merge, revert, cherry-pick, bisect or rebase is in progress. A renamed file is listed under
 both its old and its new name.
