@@ -5,6 +5,8 @@
 // and somebody runs `git commit`.
 //
 // Usage: node checks/loaded-revert.mjs <repo>, typically from a pre-commit hook.
+// Keep the hook's copy beside the hook, untracked: a tracked copy is missing from
+// a tree older than itself, which is the tree this check is there to catch.
 // Exit 0 clean; 1 loaded revert, one stdout line per file the commit would
 // change; 2 could not run (not a work tree, unmerged index, git failed).
 //
@@ -30,7 +32,8 @@
 // - The working tree before anything is staged.
 // - A revert made while a merge, rebase or the like is in progress. A bisect
 //   never ended with `git bisect reset` keeps the check off.
-// - A clone where the hook was never installed.
+// - A clone where the hook was never installed, or a hook that is itself tracked
+//   (core.hooksPath) and missing from the older tree: git then runs nothing.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -41,8 +44,16 @@ const MARKERS = ['MERGE_HEAD', 'REVERT_HEAD', 'CHERRY_PICK_HEAD', 'BISECT_LOG',
 
 process.on('uncaughtException', (e) => (console.error(`loaded-revert: could not run: ${e.message}`), process.exit(2)));
 
-const target = process.argv[2];
-if (!target) throw new Error('usage: node checks/loaded-revert.mjs <repo>');
+const USAGE = 'usage: node checks/loaded-revert.mjs <repo>';
+const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) {
+  console.log(USAGE);
+  process.exit(0);
+}
+const unknown = args.find((arg) => arg.startsWith('-'));
+if (unknown) throw new Error(`unknown option ${unknown}; ${USAGE}`);
+const target = args[0];
+if (!target) throw new Error(USAGE);
 
 const escape = process.env.ALLOW_LOADED_REVERT;
 if (escape && escape !== '0') {
