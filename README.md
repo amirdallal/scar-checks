@@ -138,12 +138,15 @@ request `stale-merge` compares with the pull request's base branch; outside one,
 ### As a pre-commit hook
 
 `loaded-revert` judges what is staged, so it belongs in a hook, not in CI. From your repository, copy
-`checks/loaded-revert.mjs` into a `tools` folder, save this as `.git/hooks/pre-commit`, and make it executable:
+`checks/loaded-revert.mjs` into `.git/hooks`, save this next to it as `pre-commit`, and make it executable:
 
 ```sh
 #!/bin/sh
-exec node tools/loaded-revert.mjs .
+exec node "$(dirname "$0")/loaded-revert.mjs" .
 ```
+
+Do not run it from a folder you commit, such as `tools`. Going back to an older commit can remove that copy, and the hook
+then stops with a Node error instead of the message below.
 
 A commit that would put the branch back is refused:
 
