@@ -109,12 +109,16 @@ branch back. It judges what is **staged**: run it as a pre-commit hook, or in a 
 | `ALLOW_LOADED_REVERT=1` | skip the check, for a rollback you mean |
 | `LOADED_REVERT_WINDOW=<n>` | how many commits to look back (default 1000) |
 
+`ALLOW_LOADED_REVERT=1 git commit` sets it for one commit in a POSIX shell, Git Bash included. In PowerShell, run
+`$env:ALLOW_LOADED_REVERT = '1'`, commit, then `Remove-Item Env:ALLOW_LOADED_REVERT`.
+
 It skips itself while a merge, revert, cherry-pick, bisect or rebase is in progress. A renamed file is listed under
 both its old and its new name.
 
 It cannot see:
 
-- a partial revert: an old state plus one new or edited file passes;
+- a partial revert: an old state plus one new or edited file passes. That includes `git checkout <old commit> -- .`
+  when a file was added after that commit, because the file stays;
 - a state older than the window, or cut off by a shallow clone;
 - an old state that is not in the history of `HEAD`;
 - anything not staged yet, or a clone where the hook was never installed.
@@ -125,11 +129,19 @@ It cannot see:
 
 A branch whose merge into the base would give up work the base has, even when the branch is zero commits behind. The
 base defaults to `origin/main`, else `main`. It needs git 2.38 or later and full history. It does not fetch: fetch
-the base before running it, or the verdict is as old as your copy of the base. A merge that would conflict exits 1.
+the base in that repository (`git -C <repository> fetch origin`) before running it, or the verdict is as old as your
+copy of the base. A clean run names the base commit it used on stderr. A merge that would conflict exits 1.
 
 It cannot tell intent. A deliberate later edit of a line the base added, two conflicting lines combined into one, or
 a removed line added again on purpose are all reported. To accept that, set `ALLOW_STALE_MERGE=1`: findings are still
-printed and the exit is 0. Say why in the pull request.
+printed and the exit is 0. Say why in the pull request. In the Action, set it on the step, and take it out again after
+the merge:
+
+```yaml
+      - uses: amirdallal/scar-checks@<commit sha you reviewed>
+        env:
+          ALLOW_STALE_MERGE: 1
+```
 
 It cannot see:
 

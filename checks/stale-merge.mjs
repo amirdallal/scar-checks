@@ -55,6 +55,7 @@
 // - Work lost before the fork, such as on a branch partly merged already.
 
 import { spawnSync } from 'node:child_process';
+import { existsSync, statSync } from 'node:fs';
 
 const SKIP = /(\.generated\.[cm]?[jt]sx?|(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock))$/;
 const MIN_LINE = 8;
@@ -68,6 +69,7 @@ const target = args[0];
 if (!target || args.length > 1 || (flag !== -1 && !wantedBase)) {
   throw new Error('usage: node checks/stale-merge.mjs <repo> [--base <ref>]');
 }
+if (!existsSync(target) || !statSync(target).isDirectory()) throw new Error(`${target} is not a folder`);
 
 // Inherited from a hook, these would point git at another repository than <repo>.
 const env = { ...process.env };
@@ -205,7 +207,11 @@ for (const tip of tips) {
     lost.set(path, [...new Set([...(lost.get(path) ?? []), ...found])]);
   }
 }
-if (lost.size === 0) process.exit(0);
+if (lost.size === 0) {
+  // The commit is named because a base nobody fetched passes too.
+  console.error(`stale-merge: compared with ${baseName} at ${base.slice(0, 7)}, 0 finding(s)`);
+  process.exit(0);
+}
 
 console.log(`Merging this branch into ${baseName} would give up work that ${baseName} has:`);
 for (const [path, found] of lost) console.log(`${path}: ${found.join('; ')}`);

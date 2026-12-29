@@ -348,8 +348,8 @@ function needed(test, module, mocked, onWhole) {
   return names;
 }
 
-const target = process.argv[2];
-if (!target || !existsSync(target) || !statSync(target).isDirectory()) throw new Error('usage: node checks/mock-drift.mjs <folder>');
+const target = process.argv[2] ?? '';
+if (!statSync(target, { throwIfNoEntry: false })?.isDirectory()) throw new Error(target ? `${target} is not a folder` : 'usage: node checks/mock-drift.mjs <folder>');
 const root = resolve(target);
 const rel = (path) => relative(root, path).replaceAll('\\', '/');
 const tests = walk(root).sort();
